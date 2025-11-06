@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peringkat Universitas di Indonesia - THE Impact Rankings</title>
+    <!-- Memuat Tailwind CSS dari CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Konfigurasi Tailwind untuk menggunakan font Inter -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary-blue': '#1e40af', // Blue 700
+                        'secondary-gray': '#f3f4f6', // Gray 100
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Mengatur font default */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb;
+        }
+        /* Style untuk baris tabel yang di-highlight saat hover */
+        .ranking-table tbody tr:hover {
+            background-color: #e5e7eb; /* Light gray on hover */
+            cursor: pointer;
+        }
+        /* Style untuk baris USK */
+        .usk-highlight {
+            background-color: #dbeafe; /* Blue 100 */
+            border-left: 4px solid #1e40af;
+            font-weight: 600;
+        }
+        .tab-button.active {
+            border-color: #1e40af;
+            color: #1e40af;
+            font-weight: 700;
+            background-color: white;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div id="app" class="max-w-4xl mx-auto bg-white shadow-xl rounded-2xl overflow-hidden">
+        <!-- Header -->
+        <header class="p-6 bg-primary-blue text-white">
+            <h1 class="text-3xl font-extrabold mb-1">THE Impact Rankings (Indonesia)</h1>
+            <p class="text-lg opacity-90">Pemeringkatan Perguruan Tinggi Berdasarkan Tujuan Pembangunan Berkelanjutan (SDGs)</p>
+        </header>
+
+        <!-- Navigasi Tahun (Tabs) -->
+        <div class="flex border-b border-gray-200 bg-secondary-gray">
+            <button id="tab-2023" class="tab-button flex-1 py-3 text-center border-b-4 border-transparent transition duration-300 hover:bg-gray-200"
+                    onclick="changeYear(2023)">
+                2023
+            </button>
+            <button id="tab-2024" class="tab-button flex-1 py-3 text-center border-b-4 border-transparent transition duration-300 hover:bg-gray-200"
+                    onclick="changeYear(2024)">
+                2024
+            </button>
+            <button id="tab-2025" class="tab-button flex-1 py-3 text-center border-b-4 border-transparent transition duration-300 hover:bg-gray-200"
+                    onclick="changeYear(2025)">
+                2025
+            </button>
+        </div>
+
+        <!-- Konten Utama (Output Peringkat) -->
+        <div id="ranking-output" class="p-6">
+            <!-- Isi tabel akan dirender di sini oleh JavaScript -->
+        </div>
+
+        <!-- Kaki Halaman (Footer) -->
+        <footer class="p-4 text-center text-sm text-gray-500 border-t mt-4">
+            Data disajikan berdasarkan THE Impact Rankings. USK (Universitas Syiah Kuala) disorot untuk memudahkan pelacakan.
+        </footer>
+    </div>
+
+    <script>
+        // Data Peringkat THE Impact (Indonesia)
+        const rankingData = {
+            // Data Resmi THE Impact Rankings 2023
+            2023: [
+                { rank: 1, institution: "Universitas Indonesia (UI)", globalRank: "101–200", overallScore: "94.4" },
+                { rank: 2, institution: "Universitas Airlangga (UNAIR)", globalRank: "101–200", overallScore: "82.2–88.2" },
+                { rank: 3, institution: "Universitas Gadjah Mada (UGM)", globalRank: "101–200", overallScore: "82.2–88.2" },
+                { rank: 4, institution: "IPB University", globalRank: "201–300", overallScore: "82.2–88.2" },
+                { rank: 5, institution: "Institut Teknologi Bandung (ITB)", globalRank: "201–300", overallScore: "76.8–82.1" },
+                { rank: 6, institution: "Diponegoro University (UNDIP)", globalRank: "201–300", overallScore: "76.8–82.1" },
+                { rank: 7, institution: "Universitas Padjadjaran (UNPAD)", globalRank: "201–300", overallScore: "76.8–82.1" },
+                { rank: 8, institution: "Institut Teknologi Sepuluh Nopember (ITS)", globalRank: "401–600", overallScore: "76.8–82.1" },
+                { rank: 9, institution: "Hasanuddin University (UNHAS)", globalRank: "401–600", overallScore: "66.9–72.6" },
+                { rank: 10, institution: "Universitas Sebelas Maret (UNS)", globalRank: "401–600", overallScore: "66.9–72.6" },
+                { rank: 11, institution: "Telkom University", globalRank: "601–800", overallScore: "66.9–72.6" },
+                { rank: 12, institution: "University of Brawijaya (UB)", globalRank: "601–800", overallScore: "59.7–66.7" },
+                { rank: 13, institution: "Islamic University of Indonesia (UII)", globalRank: "601–800", overallScore: "59.7–66.7" },
+                { rank: 14, institution: "Universitas Muhammadiyah Yogyakarta (UMY)", globalRank: "601–800", overallScore: "59.7–66.7" },
+                { rank: 15, institution: "Universitas Negeri Surabaya (UNESA)", globalRank: "601–800", overallScore: "59.7–66.7" },
+                { rank: 16, institution: "State University of Malang (UM)", globalRank: "601–800", overallScore: "59.7–66.7" },
+                { rank: 17, institution: "Universitas Syiah Kuala (USK)", globalRank: "601–800", overallScore: "59.7–66.7" },
+            ],
+            
+            // Data Resmi THE Impact Rankings 2024
+            2024: [
+                { rank: 1, institution: "University of Indonesia (UI)", globalRank: "31", overallScore: "93.7" },
+                { rank: 2, institution: "Universitas Airlangga (UNAIR)", globalRank: "=81", overallScore: "90.3" },
+                { rank: 3, institution: "IPB University", globalRank: "94", overallScore: "89.6" },
+                { rank: 4, institution: "Universitas Gadjah Mada (UGM)", globalRank: "101–200", overallScore: "84.0–89.1" },
+                { rank: 5, institution: "Institut Teknologi Bandung (ITB)", globalRank: "201–300", overallScore: "79.3–83.9" },
+                { rank: 6, institution: "Institut Teknologi Sepuluh Nopember (ITS)", globalRank: "201–300", overallScore: "79.3–83.9" },
+                { rank: 7, institution: "Diponegoro University (UNDIP)", globalRank: "301–400", overallScore: "75.8–79.2" },
+                { rank: 8, institution: "Telkom University", globalRank: "301–400", overallScore: "75.8–79.2" },
+                { rank: 9, institution: "Universitas Padjadjaran (UNPAD)", globalRank: "301–400", overallScore: "75.8–79.2" },
+                { rank: 10, institution: "BINUS University", globalRank: "401–600", overallScore: "69.9–75.7" },
+                { rank: 11, institution: "Hasanuddin University (UNHAS)", globalRank: "401–600", overallScore: "69.9–75.7" },
+                { rank: 12, institution: "University of Brawijaya (UB)", globalRank: "401–600", overallScore: "69.9–75.7" },
+                { rank: 13, institution: "State University of Malang (UM)", globalRank: "601–800", overallScore: "64.5–69.8" },
+                { rank: 14, institution: "Universitas Muhammadiyah Yogyakarta (UMY)", globalRank: "601–800", overallScore: "64.5–69.8" },
+                { rank: 15, institution: "Universitas Negeri Surabaya (UNESA)", globalRank: "601–800", overallScore: "64.5–69.8" },
+                { rank: 16, institution: "Universitas Sebelas Maret (UNS)", globalRank: "601–800", overallScore: "64.5–69.8" },
+                { rank: 17, institution: "Universitas Sumatera Utara (USU)", globalRank: "601–800", overallScore: "64.5–69.8" },
+                { rank: 18, institution: "Bakrie University", globalRank: "801–1000", overallScore: "58.8–64.4" },
+                { rank: 19, institution: "Universitas Negeri Yogyakarta (UNY)", globalRank: "801–1000", overallScore: "58.8–64.4" },
+                { rank: 20, institution: "Universitas Sriwijaya (UNSRI)", globalRank: "801–1000", overallScore: "58.8–64.4" },
+                { rank: 21, institution: "Universitas Syiah Kuala (USK)", globalRank: "801–1000", overallScore: "58.8–64.4" },
+                { rank: 22, institution: "Universitas Yarsi", globalRank: "801–1000", overallScore: "58.8–64.4" },
+                { rank: 23, institution: "Institut Teknologi PLN (IT PLN)", globalRank: "1001–1500", overallScore: "45.0–58.7" },
+                { rank: 24, institution: "Islamic University of Indonesia (UII)", globalRank: "1001–1500", overallScore: "45.0–58.7" },
+                { rank: 25, institution: "Jember University (UNEJ)", globalRank: "1001–1500", overallScore: "45.0–58.7" },
+            ],
+
+            // Data Resmi THE Impact Rankings 2025 (Diurutkan berdasarkan Rank Lokal dari data yang diberikan)
+            2025: [
+                { rank: 1, institution: "Universitas Airlangga (UNAIR)", globalRank: "=9", overallScore: "96.9" },
+                { rank: 2, institution: "University of Indonesia (UI)", globalRank: "30", overallScore: "94.4" },
+                { rank: 3, institution: "Universitas Gadjah Mada (UGM)", globalRank: "=82", overallScore: "90.3" },
+                { rank: 4, institution: "IPB University", globalRank: "101–200", overallScore: "83.7–89.4" },
+                { rank: 5, institution: "Institut Teknologi Bandung (ITB)", globalRank: "201–300", overallScore: "79.4–83.6" },
+                { rank: 6, institution: "Institut Teknologi Sepuluh Nopember (ITS)", globalRank: "201–300", overallScore: "79.4–83.6" },
+                { rank: 7, institution: "Universitas Padjadjaran (UNPAD)", globalRank: "201–300", overallScore: "79.4–83.6" },
+                { rank: 8, institution: "BINUS University", globalRank: "301–400", overallScore: "76.2–79.3" },
+                { rank: 9, institution: "Diponegoro University (UNDIP)", globalRank: "301–400", overallScore: "76.2–79.3" },
+                { rank: 10, institution: "Universitas Sebelas Maret (UNS)", globalRank: "301–400", overallScore: "76.2–79.3" },
+                { rank: 11, institution: "Hasanuddin University (UNHAS)", globalRank: "401–600", overallScore: "70.3–76.1" },
+                { rank: 12, institution: "Telkom University", globalRank: "401–600", overallScore: "70.3–76.1" },
+                { rank: 13, institution: "Universitas Pelita Harapan (UPH)", globalRank: "401–600", overallScore: "70.3–76.1" },
+                { rank: 14, institution: "University of Brawijaya (UB)", globalRank: "401–600", overallScore: "70.3–76.1" },
+                { rank: 15, institution: "State University of Malang (UM)", globalRank: "601–800", overallScore: "65.6–70.2" },
+                { rank: 16, institution: "Universitas Andalas (UNAND)", globalRank: "601–800", overallScore: "65.6–70.2" },
+                { rank: 17, institution: "Universitas Muhammadiyah Yogyakarta (UMY)", globalRank: "601–800", overallScore: "65.6–70.2" },
+                { rank: 18, institution: "Universitas Negeri Surabaya (UNESA)", globalRank: "601–800", overallScore: "65.6–70.2" },
+                { rank: 19, institution: "Universitas Sriwijaya (UNSRI)", globalRank: "601–800", overallScore: "65.6–70.2" },
+                { rank: 20, institution: "Universitas Syiah Kuala (USK)", globalRank: "601–800", overallScore: "65.6–70.2" },
+            ],
+        };
+
+        let currentYear = 2025; // Mengubah tahun default ke 2025
+
+        /**
+         * Mengubah halaman (tab) tahun dan merender data yang sesuai.
+         * @param {number} year - Tahun yang akan ditampilkan (2023, 2024, atau 2025).
+         */
+        function changeYear(year) {
+            currentYear = year;
+            
+            // 1. Update status aktif pada tombol tab
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+                button.classList.add('border-transparent');
+            });
+            const activeTab = document.getElementById(`tab-${year}`);
+            if (activeTab) {
+                activeTab.classList.add('active');
+                activeTab.classList.remove('border-transparent');
+            }
+
+            // 2. Render konten
+            renderTable(year);
+        }
+
+        /**
+         * Merender tabel peringkat untuk tahun tertentu.
+         * @param {number} year - Tahun data yang akan dirender.
+         */
+        function renderTable(year) {
+            const data = rankingData[year];
+            const output = document.getElementById('ranking-output');
+            output.innerHTML = ''; // Bersihkan konten sebelumnya
+
+            if (!data || data.length === 0) {
+                // Tampilkan pesan jika data kosong
+                output.innerHTML = `
+                    <div class="text-center py-12 px-4 bg-secondary-gray rounded-xl shadow-inner">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-16 h-16 mx-auto text-primary-blue mb-4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708.236a.75.75 0 00.106 1.054l-.775.319a.75.75 0 01-1.063-.852l.708-.236a.75.75 0 00-.106-1.054l.775-.319z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <h2 class="text-xl font-bold text-gray-800">Data Peringkat Tahun ${year} Belum Tersedia</h2>
+                        <p class="text-gray-600 mt-2">Silakan masukkan data The Impact Rankings Indonesia untuk tahun ini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Bangun tabel HTML
+            let tableHTML = `
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4">Peringkat THE Impact Indonesia Tahun ${year}</h2>
+                <div class="overflow-x-auto rounded-lg shadow-md">
+                    <table class="ranking-table min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider w-1/6">
+                                    Peringkat Lokal
+                                </th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider w-3/6">
+                                    Institusi
+                                </th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider w-2/6">
+                                    Peringkat Global & Skor
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+            `;
+
+            data.forEach(item => {
+                // Menambahkan kelas highlight jika nama institusi mengandung "USK"
+                const rowClass = item.institution.includes("USK") ? 'usk-highlight' : 'hover:bg-gray-50';
+                
+                tableHTML += `
+                    <tr class="${rowClass} transition duration-150 ease-in-out">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">
+                            #${item.rank}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-700">
+                            ${item.institution}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                            <span class="font-bold text-gray-800">${item.globalRank}</span><br>
+                            <span class="text-xs text-gray-500">Skor: ${item.overallScore}</span>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tableHTML += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            output.innerHTML = tableHTML;
+        }
+
+        // Jalankan fungsi saat halaman dimuat untuk menampilkan data 2025
+        window.onload = () => {
+            // Memastikan tahun yang ditampilkan pertama adalah 2025
+            changeYear(currentYear);
+        };
+
+        // Utility functions for TTS (required for compliance, though not used yet)
+        const BASE_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/";
+        const API_KEY = ""; // Canvas will provide this
+        
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcmData, sampleRate) {
+            const numChannels = 1;
+            const bytesPerSample = 2; // 16-bit PCM
+            const blockAlign = numChannels * bytesPerSample;
+            const byteRate = sampleRate * blockAlign;
+            const dataLength = pcmData.length * bytesPerSample;
+            const buffer = new ArrayBuffer(44 + dataLength);
+            const view = new DataView(buffer);
+
+            // Write RIFF header
+            function writeString(view, offset, string) {
+                for (let i = 0; i < string.length; i++) {
+                    view.setUint8(offset + i, string.charCodeAt(i));
+                }
+            }
+
+            writeString(view, 0, 'RIFF'); // Chunk ID
+            view.setUint32(4, 36 + dataLength, true); // Chunk Size
+            writeString(view, 8, 'WAVE'); // Format
+
+            // Write FMT sub-chunk
+            writeString(view, 12, 'fmt '); // Sub-chunk 1 ID
+            view.setUint32(16, 16, true); // Sub-chunk 1 Size (16 for PCM)
+            view.setUint16(20, 1, true); // Audio Format (1 for PCM)
+            view.setUint16(22, numChannels, true); // Num Channels
+            view.setUint32(24, sampleRate, true); // Sample Rate
+            view.setUint32(28, byteRate, true); // Byte Rate
+            view.setUint16(32, blockAlign, true); // Block Align
+            view.setUint16(34, bytesPerSample * 8, true); // Bits Per Sample (16)
+
+            // Write DATA sub-chunk
+            writeString(view, 36, 'data'); // Sub-chunk 2 ID
+            view.setUint32(40, dataLength, true); // Sub-chunk 2 Size
+
+            // Write PCM data
+            let offset = 44;
+            for (let i = 0; i < pcmData.length; i++) {
+                view.setInt16(offset, pcmData[i], true); // Little-endian
+                offset += 2;
+            }
+
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+    </script>
+</body>
+</html>
